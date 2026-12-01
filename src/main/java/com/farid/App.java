@@ -1,24 +1,207 @@
 package com.farid;
 
 import javafx.stage.Stage;
+
+import javafx.scene.control.TableView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.cell.PropertyValueFactory;
+
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
+import javafx.scene.shape.Line;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Ellipse;
+import javafx.scene.paint.Color;
+
+
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.MouseEvent;
+
 public class App extends Application {
+
+    public static class Student {
+        private String name;
+        private int age;
+        private String course;
+
+        public Student(String name, int age, String course) {
+            this.name = name;
+            this.age = age;
+            this.course = course;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public int getAge() {
+            return age;
+        }
+
+        public String getCourse() {
+            return course;
+        }
+    }
 
     @Override
     public void start(Stage stage) {
         // celsiusConverter(stage);
         // buttonCounter(stage);
+        // shoppingList(stage);
+
+        // comboBoxExample(stage);
+
+        // studentTable(stage);
+
+        // graphicsShape(stage);
+
+        canvasDrawing(stage);
+
+    }
+
+    public void canvasDrawing(Stage stage){
+        Canvas canvas = new Canvas(500, 400);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+
+        canvas.setOnMousePressed(evt -> {
+            gc.beginPath();
+            gc.moveTo(evt.getX(), evt.getY());
+            gc.stroke();
+
+
+        });
+
+        canvas.setOnMouseDragged(evt-> {
+            gc.lineTo(evt.getX(), evt.getY());
+            gc.stroke();
+
+        });
+
+        VBox root = new VBox(canvas);
+        handleStage(stage, root, "Canvas Drawing");
+    }
+
+    public void graphicsShape(Stage stage) {
+        Line line = new Line(20, 30, 200, 20);
+        line.setStroke(Color.BLUE);
+        line.setStrokeWidth(3);
+
+        Rectangle rectangle = new Rectangle(50, 60, 120, 70);
+        rectangle.setFill(Color.LIGHTBLUE);
+        rectangle.setStroke(Color.BLACK);
+        rectangle.setStrokeWidth(2);
+
+        Circle circle = new Circle(50, Color.ORANGE);
+        circle.setStroke(Color.RED);
+        circle.setStrokeWidth(3);
+
+        Ellipse ellipse = new Ellipse(70, 40);
+
+        ellipse.setFill(Color.LIGHTGREEN);
+        ellipse.setStroke(Color.DARKGREEN);
+        ellipse.setStrokeWidth(3);
+
+        VBox root = new VBox(15);
+
+        root.getChildren().addAll(line, rectangle, circle, ellipse);
+        handleStage(stage, root, "Graphics Practice");
 
     }
 
     public static void main(String[] args) {
         launch(args);
+    }
+
+    public void handleStage(Stage stage, VBox root, String title) {
+        Scene scene = new Scene(root, 200, 300);
+
+        stage.setTitle(title);
+
+        stage.setScene(scene);
+
+        stage.show();
+    }
+
+    public void studentTable(Stage stage) {
+        TableView<Student> tableView = new TableView<>();
+
+        TableColumn<Student, String> nameColumn = new TableColumn<>("Name");
+        TableColumn<Student, Integer> ageColumn = new TableColumn<>("age");
+        TableColumn<Student, String> courseColumn = new TableColumn<>("Course");
+
+        nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        ageColumn.setCellValueFactory(new PropertyValueFactory<>("age"));
+        courseColumn.setCellValueFactory(new PropertyValueFactory<>("course"));
+
+        tableView.getColumns().addAll(nameColumn, ageColumn, courseColumn);
+
+        tableView.getItems().addAll(new Student("Rahim", 22, "Programming"),
+                new Student("Karim", 24, "Statistics"),
+                new Student("Nadia", 21, "Computer Science"));
+
+        VBox root = new VBox(10);
+        root.getChildren().add(tableView);
+
+        handleStage(stage, root, "Student Records");
+    }
+
+    public void comboBoxExample(Stage stage) {
+        ComboBox<String> courseBox = new ComboBox<>();
+        courseBox.getItems().addAll("Programming 1", "Programming 2", "Statistics", "Ethics");
+
+        Label selectedCourse = new Label("No course selected!");
+
+        courseBox.setOnAction(event -> {
+            selectedCourse.setText("Selected: " + courseBox.getValue());
+        });
+
+        VBox root = new VBox();
+        root.getChildren().addAll(courseBox, selectedCourse);
+
+        handleStage(stage, root, "Selected Course");
+    }
+
+    public void shoppingList(Stage stage) {
+        ListView<String> shoppingList = new ListView<>();
+
+        shoppingList.getItems().addAll("Milk", "Bread", "Eggs");
+
+        TextField itemInput = new TextField();
+
+        itemInput.setPromptText("Enter an item");
+
+        Button addButton = new Button("Add item");
+        Button removeButton = new Button("Remove selected");
+
+        addButton.setOnAction(event -> {
+            String item = itemInput.getText().trim();
+            if (!item.isEmpty()) {
+                shoppingList.getItems().add(item);
+                itemInput.clear();
+            }
+        });
+
+        removeButton.setOnAction(event -> {
+            String selectedItem = shoppingList.getSelectionModel().getSelectedItem();
+            if (selectedItem != null) {
+                shoppingList.getItems().remove(selectedItem);
+            }
+        });
+
+        VBox root = new VBox();
+        root.getChildren().addAll(itemInput, addButton, shoppingList, removeButton);
+
+        handleStage(stage, root, "Shopping List");
+
     }
 
     public void buttonCounter(Stage stage) {
@@ -37,13 +220,8 @@ public class App extends Application {
         VBox root = new VBox(10);
         root.getChildren().addAll(countLabel, clickButton);
 
-        Scene scene = new Scene(root, 200, 300);
+        handleStage(stage, root, "Counter");
 
-        stage.setTitle("Counter");
-
-        stage.setScene(scene);
-
-        stage.show();
     }
 
     public void celsiusConverter(Stage stage) {
@@ -54,8 +232,6 @@ public class App extends Application {
 
         VBox root = new VBox(10);
         root.getChildren().addAll(celsiusInput, fahrenheitOutput);
-
-        Scene scene = new Scene(root, 400, 200);
 
         celsiusInput.textProperty().addListener((observable, oldValue, newValue) -> {
             try {
@@ -69,8 +245,8 @@ public class App extends Application {
             }
         });
 
-        stage.setTitle("JavaFX Practice");
-        stage.setScene(scene);
-        stage.show();
+        handleStage(stage, root, "JavaFX Practice");
+
     }
+
 }
