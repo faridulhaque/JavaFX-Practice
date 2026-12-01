@@ -32,6 +32,10 @@ import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
 import javafx.util.Duration;
 
+import javafx.scene.control.Alert;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.ButtonType;
+
 public class App extends Application {
 
     public static class Student {
@@ -74,7 +78,41 @@ public class App extends Application {
 
         // imageViewer(stage);
 
-        stopWatch(stage);
+        // stopWatch(stage);
+
+        dialogForm(stage);
+
+    }
+
+    public void dialogForm(Stage stage) {
+        Label nameLabel = new Label("No name submitted");
+
+        Button inputButton = new Button("Enter name");
+
+        inputButton.setOnAction(evt -> {
+
+            TextInputDialog inputDialog = new TextInputDialog();
+            inputDialog.setTitle("Name input");
+            inputDialog.setHeaderText("Enter your name");
+            inputDialog.setContentText("Name: ");
+
+            inputDialog.showAndWait().ifPresent(name -> {
+                Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+                confirmation.setTitle("Confirm submission");
+                confirmation.setHeaderText("Submit this name");
+                confirmation.setContentText(name);
+
+                confirmation.showAndWait().ifPresent(response -> {
+                    if (response == ButtonType.OK) {
+                        nameLabel.setText("Name: "+ name);
+                    }
+                });
+            });
+        });
+
+        VBox root = new VBox(15);
+        root.getChildren().addAll(nameLabel, inputButton);
+        handleStage(stage, root, "Dialog box");
 
     }
 
