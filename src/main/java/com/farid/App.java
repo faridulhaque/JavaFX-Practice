@@ -21,10 +21,12 @@ import javafx.scene.shape.Circle;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.paint.Color;
 
-
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.input.MouseEvent;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
+import java.io.File;
 
 public class App extends Application {
 
@@ -64,11 +66,39 @@ public class App extends Application {
 
         // graphicsShape(stage);
 
-        canvasDrawing(stage);
+        // canvasDrawing(stage);
+
+        imageViewer(stage);
 
     }
 
-    public void canvasDrawing(Stage stage){
+    public void imageViewer(Stage stage) {
+        ImageView imageView = new ImageView();
+        imageView.setFitWidth(500);
+        imageView.setFitHeight(400);
+        imageView.setPreserveRatio(true);
+
+        Button openButton = new Button("Choose Image");
+
+        openButton.setOnAction(evt -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Select an image");
+
+            File file = fileChooser.showOpenDialog(stage);
+
+            if (file != null) {
+                Image image = new Image(file.toURI().toString());
+                imageView.setImage(image);
+            }
+        });
+
+        VBox root = new VBox(10);
+        root.getChildren().addAll(openButton, imageView);
+
+        handleStage(stage, root, "Image Viewer");
+    }
+
+    public void canvasDrawing(Stage stage) {
         Canvas canvas = new Canvas(500, 400);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
@@ -77,10 +107,9 @@ public class App extends Application {
             gc.moveTo(evt.getX(), evt.getY());
             gc.stroke();
 
-
         });
 
-        canvas.setOnMouseDragged(evt-> {
+        canvas.setOnMouseDragged(evt -> {
             gc.lineTo(evt.getX(), evt.getY());
             gc.stroke();
 
