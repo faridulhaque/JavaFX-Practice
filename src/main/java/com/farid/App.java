@@ -28,6 +28,10 @@ import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
 import java.io.File;
 
+import javafx.animation.Timeline;
+import javafx.animation.KeyFrame;
+import javafx.util.Duration;
+
 public class App extends Application {
 
     public static class Student {
@@ -68,8 +72,42 @@ public class App extends Application {
 
         // canvasDrawing(stage);
 
-        imageViewer(stage);
+        // imageViewer(stage);
 
+        stopWatch(stage);
+
+    }
+
+    public void stopWatch(Stage stage) {
+        Label timeLabel = new Label("00:00");
+
+        int[] seconds = { 0 };
+
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.seconds(1), event -> {
+                    seconds[0]++;
+
+                    timeLabel.setText(String.format("%02d:%02d",
+                            seconds[0] / 60, seconds[0] % 60));
+                }));
+
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        Button startButton = new Button("Start");
+        Button stopButton = new Button("Stop");
+        Button resetButton = new Button("Reset");
+
+        startButton.setOnAction(evt -> timeline.play());
+        stopButton.setOnAction(evt -> timeline.pause());
+        resetButton.setOnAction(evt -> {
+            timeline.stop();
+            seconds[0] = 0;
+            timeLabel.setText("00:00");
+        });
+
+        VBox root = new VBox(15);
+        root.getChildren().addAll(timeLabel, startButton, stopButton, resetButton);
+
+        handleStage(stage, root, "Stopwatch");
     }
 
     public void imageViewer(Stage stage) {
