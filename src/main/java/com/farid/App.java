@@ -13,6 +13,8 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import javafx.scene.shape.Line;
@@ -35,6 +37,10 @@ import javafx.util.Duration;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ButtonType;
+
+import javafx.scene.web.WebView;
+import javafx.scene.web.WebEngine;
+import javafx.scene.control.TextField;
 
 public class App extends Application {
 
@@ -80,7 +86,41 @@ public class App extends Application {
 
         // stopWatch(stage);
 
-        dialogForm(stage);
+        // dialogForm(stage);
+
+        miniBrowser(stage);
+
+    }
+
+    public void miniBrowser(Stage stage) {
+        TextField urlField = new TextField("https://www.google.com");
+
+        Button goButton = new Button("Go");
+
+        WebView webView = new WebView();
+
+        WebEngine webEngine = webView.getEngine();
+
+        goButton.setOnAction(evt -> {
+            String url = urlField.getText().trim();
+            if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                url = "https://" + url;
+            }
+            webEngine.load(url);
+
+        });
+
+        HBox addressBar = new HBox(10);
+
+        addressBar.getChildren().addAll(urlField, goButton);
+
+        VBox root = new VBox(10);
+
+        root.getChildren().addAll(addressBar, webView);
+
+        VBox.setVgrow(webView, Priority.ALWAYS);
+
+        handleStage(stage, root, "My Browser");
 
     }
 
@@ -104,7 +144,7 @@ public class App extends Application {
 
                 confirmation.showAndWait().ifPresent(response -> {
                     if (response == ButtonType.OK) {
-                        nameLabel.setText("Name: "+ name);
+                        nameLabel.setText("Name: " + name);
                     }
                 });
             });
