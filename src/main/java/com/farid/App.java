@@ -40,7 +40,7 @@ import javafx.scene.control.ButtonType;
 
 import javafx.scene.web.WebView;
 import javafx.scene.web.WebEngine;
-import javafx.scene.control.TextField;
+import javafx.stage.StageStyle;
 
 public class App extends Application {
 
@@ -88,8 +88,30 @@ public class App extends Application {
 
         // dialogForm(stage);
 
-        miniBrowser(stage);
+        // miniBrowser(stage);
 
+        multipleWindow(stage);
+
+    }
+
+    public void multipleWindow(Stage stage) {
+        Label mainLabel = new Label("This is the main window");
+        Button openButton = new Button("Open Second window");
+
+        openButton.setOnAction(evt -> {
+            Stage secondStage = new Stage();
+            Label secondLabel = new Label("This is the second window");
+
+            VBox secondRoot = new VBox(10);
+            secondRoot.getChildren().add(secondLabel);
+
+            handleStage(secondStage, secondRoot, "Second Window");
+
+        });
+
+        VBox root = new VBox(20);
+        root.getChildren().addAll(mainLabel, openButton);
+        handleStage(stage, root, "Main Window");
     }
 
     public void miniBrowser(Stage stage) {
