@@ -101,7 +101,36 @@ public class App extends Application {
         // multipleWindow(stage);
         // backgroundTask(stage);
 
-        resourceAndShortcut(stage);
+        // resourceAndShortcut(stage);
+
+        preferencesExample(stage);
+
+    }
+
+    public void preferencesExample(Stage stage) {
+        Preferences preferences = Preferences.userNodeForPackage(App.class);
+
+        ComboBox<String> themeBox = new ComboBox<>();
+        themeBox.getItems().addAll("Light", "Dark");
+
+        themeBox.setValue(
+                preferences.get("theme", "right"));
+
+        Button saveButton = new Button("save theme");
+        Label statusLabel = new Label("Current theme: " + themeBox.getValue());
+        saveButton.setOnAction(evt -> {
+            String selectedTheme = themeBox.getValue();
+            preferences.put("theme box", selectedTheme);
+            statusLabel.setText("Saved Theme: " + selectedTheme);
+        });
+        VBox root = new VBox(15);
+        root.getChildren().addAll(
+                new Label("Select Theme:"),
+                themeBox,
+                saveButton,
+                statusLabel);
+
+        handleStage(stage, root, "Preferences");
 
     }
 
@@ -118,7 +147,6 @@ public class App extends Application {
         menubar.getMenus().add(fileMenu);
 
         Label message = new Label("Welcome to JavaFX");
-
 
         VBox root = new VBox(10);
         root.getChildren().addAll(menubar, message);
