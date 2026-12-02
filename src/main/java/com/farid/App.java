@@ -40,7 +40,13 @@ import javafx.scene.control.ButtonType;
 
 import javafx.scene.web.WebView;
 import javafx.scene.web.WebEngine;
-import javafx.stage.StageStyle;
+import javafx.concurrent.Task;
+import javafx.scene.control.ProgressBar;
+
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.input.KeyCombination;
 
 public class App extends Application {
 
@@ -90,8 +96,47 @@ public class App extends Application {
 
         // miniBrowser(stage);
 
-        multipleWindow(stage);
+        // multipleWindow(stage);
+        backgroundTask(stage);
 
+    }
+
+    public void backgroundTask(Stage stage) {
+        ProgressBar progressBar = new ProgressBar(0);
+
+        progressBar.setPrefWidth(300);
+
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                for (int i = 0; i <= 10; i++) {
+                    Thread.sleep(500);
+                    updateProgress(i, 10);
+                }
+                return null;
+            }
+        };
+
+        progressBar.progressProperty().bind(task.progressProperty());
+
+        Button startButton = new Button("Start button");
+        startButton.setOnAction((evt) -> {
+            Thread thread = new Thread(task);
+            thread.setDaemon(true);
+            thread.start();
+
+        });
+
+        Label statusLabel = new Label("Task ongoing");
+
+        task.setOnSucceeded(evt -> {
+            statusLabel.setText("Task completed");
+        });
+
+        VBox root = new VBox(15);
+        root.getChildren().addAll(progressBar, startButton, statusLabel);
+
+        handleStage(stage, root, "Background Task");
     }
 
     public void multipleWindow(Stage stage) {
