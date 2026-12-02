@@ -48,6 +48,8 @@ import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.input.KeyCombination;
 
+import java.util.prefs.Preferences;
+
 public class App extends Application {
 
     public static class Student {
@@ -97,8 +99,30 @@ public class App extends Application {
         // miniBrowser(stage);
 
         // multipleWindow(stage);
-        backgroundTask(stage);
+        // backgroundTask(stage);
 
+        resourceAndShortcut(stage);
+
+    }
+
+    public void resourceAndShortcut(Stage stage) {
+        Menu fileMenu = new Menu("File");
+        MenuItem exitItem = new MenuItem("Exit");
+        exitItem.setOnAction(evt -> stage.close());
+
+        fileMenu.getItems().add(exitItem);
+
+        exitItem.setAccelerator(KeyCombination.keyCombination("Ctrl+Q"));
+
+        MenuBar menubar = new MenuBar();
+        menubar.getMenus().add(fileMenu);
+
+        Label message = new Label("Welcome to JavaFX");
+
+
+        VBox root = new VBox(10);
+        root.getChildren().addAll(menubar, message);
+        handleStage(stage, root, "Keyboard Use");
     }
 
     public void backgroundTask(Stage stage) {
